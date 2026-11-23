@@ -16,6 +16,7 @@ final class OGO_MC_Engine {
             'source_batch_2' => array('label'=>'Зовнішні посилання — друга партія', 'hosts'=>array(), 'photo_callouts'=>false, 'link_action'=>'attributes', 'source_batch'=>2),
             'source_batch_3' => array('label'=>'Зовнішні посилання — третя партія', 'hosts'=>array(), 'photo_callouts'=>false, 'link_action'=>'attributes', 'source_batch'=>3),
             'source_batch_4' => array('label'=>'Зовнішні посилання — четверта партія', 'hosts'=>array(), 'photo_callouts'=>false, 'link_action'=>'attributes', 'source_batch'=>4),
+            'source_batch_5' => array('label'=>'Зовнішні посилання — п’ята партія', 'hosts'=>array(), 'photo_callouts'=>false, 'link_action'=>'attributes', 'source_batch'=>5),
             'telegram_urls' => array('label'=>'Зовнішні посилання: Телеграм', 'hosts'=>array('t.me'), 'photo_callouts'=>false, 'link_action'=>'attributes'),
             'facebook_urls' => array('label'=>'Зовнішні посилання: Facebook', 'hosts'=>array('facebook.com'), 'photo_callouts'=>false, 'link_action'=>'attributes'),
             'audit' => array('label'=>'Ревізія старих посилань', 'hosts'=>array('ogo.ua','ogo.rv.ua'), 'photo_callouts'=>false),

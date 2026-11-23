@@ -41,6 +41,18 @@ final class OGO_MC_Source_Links {
         'dubno.com.ua','lvtest.org.ua','petition.president.gov.ua','rada.gov.ua','vgolos.com.ua','depo.ua','news.bigmir.net',
         'rivnerada.gov.ua','slide.com','testportal.gov.ua',
     );
+    private const FIFTH_BATCH=array(
+        'ua.sinoptik.ua','03656.com.ua','liga.net','rivnechess.at.ua','rofv.org','surl.li',
+        'watch4you.com.ua','bbc.com','drive.google.com','fcodek.org','novomediaforum.org','nv.ua',
+        'presspoint.ua','rtb.rovno.ua','ua.112.ua','ua.comments.ua','vodarivne.com','carlsbergukraine.com',
+        'cvk.gov.ua','rivne-pravoslavne.org.ua','rivne.mns.gov.ua','teleprostir.com','ukraine2012.gov.ua','unian.net',
+        'uspishni.com.ua','1plus1.ua','34400.net','dw.com','inter.ua','prostobiz.ua',
+        'specialist.rv.ua','uapress.info','unian.ua','dw-world.de','lotos-invest.com','oa.edu.ua',
+        'pravda.lutsk.ua','zoopark.rv.ua','104.ua','cutt.ly','finance.liga.net','forbes.ua',
+        'news.dt.ua','newsru.ua','noc-ukr.org','ntn.ua','ostro.org','paparacio.rv.ua',
+        'radiotrek.rv.ua','reyestr.court.gov.ua','ro.rv.ua','sfs.gov.ua','agravery.com','ain.ua',
+        'business.ua','catalog.ro.rv.ua','fakty.com.ua','invasport-rivne.ucoz.ua','nuwm.rv.ua','poryatunok.at.ua',
+    );
     private static function matches_host($tag,$domain) {
         $info=OGO_MC_Engine::href_info($tag);
         $parts=$info['parts']??null;
@@ -109,7 +121,7 @@ final class OGO_MC_Source_Links {
             return array('after'=>$content,'total'=>0,'removed'=>0,'review'=>0,'fragments'=>array(),'summary'=>'');
         }
         $domains=array(1=>self::FIRST_BATCH,2=>self::SECOND_BATCH,3=>array_fill_keys(self::THIRD_BATCH,false),
-            4=>array_fill_keys(self::FOURTH_BATCH,false))[$batch];
+            4=>array_fill_keys(self::FOURTH_BATCH,false),5=>array_fill_keys(self::FIFTH_BATCH,false))[$batch];
         $tokens=null;
         $embeds=0;
         if ($review_embeds) {

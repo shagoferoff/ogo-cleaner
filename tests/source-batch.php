@@ -172,3 +172,24 @@ batch_check($paid,$paid,0,0,$project);
 $outside='<a href="https://lb.ua/x">Інший домен</a><a href="https://slide.com.example.org/x">Інший сайт</a>';
 batch_check($outside,$outside,0,0,$project);
 echo "Passed fourth-batch domains, embed review, existing status and paid article exclusion.\n";
+
+$project='source_batch_5';
+$fifth_open=explode(' ','ua.sinoptik.ua 03656.com.ua liga.net rivnechess.at.ua rofv.org surl.li watch4you.com.ua bbc.com drive.google.com fcodek.org novomediaforum.org nv.ua presspoint.ua rtb.rovno.ua ua.112.ua ua.comments.ua vodarivne.com carlsbergukraine.com cvk.gov.ua rivne-pravoslavne.org.ua rivne.mns.gov.ua teleprostir.com ukraine2012.gov.ua unian.net uspishni.com.ua 1plus1.ua 34400.net dw.com inter.ua prostobiz.ua specialist.rv.ua uapress.info unian.ua dw-world.de lotos-invest.com oa.edu.ua pravda.lutsk.ua zoopark.rv.ua 104.ua cutt.ly finance.liga.net forbes.ua news.dt.ua newsru.ua noc-ukr.org ntn.ua ostro.org paparacio.rv.ua radiotrek.rv.ua reyestr.court.gov.ua ro.rv.ua sfs.gov.ua agravery.com ain.ua business.ua catalog.ro.rv.ua fakty.com.ua invasport-rivne.ucoz.ua nuwm.rv.ua poryatunok.at.ua');
+foreach ($fifth_open as $host) {
+    $link='<a href="https://'.$host.'/x">Джерело</a>';
+    batch_check($link,str_replace('">','" target="_blank" rel="nofollow noopener">',$link),1,0,$project);
+    foreach (array('nofollow','sponsored','ugc') as $rel) {
+        $closed='<a href="https://'.$host.'/x" rel="'.$rel.'">Джерело</a>';
+        batch_check($closed,$closed,0,0,$project);
+    }
+}
+$link='<a href="//www.drive.google.com/file/d/example/view" rel="noreferrer">Файл</a>';
+$expected=str_replace('rel="noreferrer"','rel="nofollow noopener noreferrer" target="_blank"',$link);
+$embed='<iframe src="https://drive.google.com/file/d/example/preview">'.$link.'</iframe>';
+batch_check($link.$embed,$expected.$embed,1,1,$project);
+batch_check($embed,$embed,0,1,$project);
+$paid='<p>На правах реклами</p>'.$link;
+batch_check($paid,$paid,0,0,$project);
+$outside='<a href="https://docs.google.com/x">Інший домен</a><a href="https://biz.liga.net/x">Інший рядок ревізії</a><a href="https://drive.google.com.example.org/x">Інший сайт</a>';
+batch_check($outside,$outside,0,0,$project);
+echo "Passed fifth-batch domains, open status, exact matches, paid exclusion and embed review.\n";

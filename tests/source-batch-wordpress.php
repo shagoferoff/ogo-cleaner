@@ -26,7 +26,7 @@ function batch_fixture($html,$status='publish',$type='post',$title='Source batch
 function batch_assert($ok,$message) {
     if (!$ok) throw new RuntimeException($message);
 }
-$hosts=array(1=>'pravda.com.ua',2=>'suspilne.media',3=>'fakty.ictv.ua',4=>'slide.com');
+$hosts=array(1=>'pravda.com.ua',2=>'suspilne.media',3=>'fakty.ictv.ua',4=>'slide.com',5=>'drive.google.com');
 $batch=(int)getenv('OGO_TEST_SOURCE_BATCH')?:1;
 $batch_project='source_batch_'.$batch;
 $host=$hosts[$batch];
@@ -49,7 +49,7 @@ if ($embed!=='') {
 update_post_meta($article,'anons',$source);
 $previous_paid=get_option('ogo_mc_paid_articles',array());
 try {
-    if ($batch===4) {
+    if ($batch>=4) {
         delete_option('ogo_mc_paid_articles');
         $imported=batch_fixture($plain,'publish','post','Source batch imported fixture');
         $marked=batch_fixture($plain,'publish','post','Source batch marked fixture');
@@ -62,7 +62,7 @@ try {
         batch_assert(strpos($page_html,'paid_posts')===false && strpos($page_html,'paid_csv')===false,'The old URL exposes neither the menu item nor the import form');
     }
     $state=batch_ajax('start')['state']; $run=$state['run'];
-    if ($batch===4) update_option('ogo_mc_paid_articles',array('/existing-import'=>$imported,'/unresolved-fixture'=>0),false);
+    if ($batch>=4) update_option('ogo_mc_paid_articles',array('/existing-import'=>$imported,'/unresolved-fixture'=>0),false);
     do { $state=batch_ajax('scan',$run)['state']; } while (!$state['complete']);
     global $wpdb;
     $table=$wpdb->prefix.'ogo_media_cleanup';
@@ -80,7 +80,7 @@ try {
         batch_assert(strpos($html,'Source batch mixed fixture')!==false && strpos($html,'Source batch embed fixture')!==false
             && strpos($html,'Source batch plain fixture')===false,'The manual review filter shows only marked articles');
     }
-    if ($batch===4) {
+    if ($batch>=4) {
         foreach (array($imported,$marked) as $id) {
             batch_assert(!$wpdb->get_var($wpdb->prepare("SELECT id FROM $table WHERE run_id=%s AND post_id=%d",$run,$id)),'Paid posts have no ready edit');
         }
@@ -94,7 +94,7 @@ try {
     batch_ajax('restore',$run,array($row->id));
     batch_assert(get_post($article)->post_content===$source,'Rollback restores the source HTML');
 } finally {
-    if ($batch===4) {
+    if ($batch>=4) {
         if ($previous_paid) update_option('ogo_mc_paid_articles',$previous_paid,false);
         else delete_option('ogo_mc_paid_articles');
     }
