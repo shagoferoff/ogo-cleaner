@@ -35,6 +35,77 @@ final class OGO_MC_Coverage_Engine {
         return $targets;
     }
 
+    public static function describe($row) {
+        $parts=parse_url($row['url']?:$row['raw'])?:array();
+        $path=$parts['path']??'';
+        $decoded=rawurldecode($path);
+        $description=array('pattern'=>'Інші адреси','kind'=>'other','candidate'=>'','destination'=>'');
+        if ($row['key']!=='' && !isset($parts['query']) && preg_match('~^/(?:\*|wp-\*(?:\.php)?|wp-content(?:/(?:plugins|uploads|themes(?:/[a-z0-9-]+)?))?/\*)/?$~Di',$decoded)) {
+            return array_replace($description,array('pattern'=>'Некоректні й технічні URL','kind'=>'prefetch'));
+        }
+        $broken='(?:mailto\s*:|https?\s*:?//?|(?:w{2,3}\.)?ogo\.(?:rv\.)?ua/)';
+        if ($row['key']!=='' && preg_match('~^(/[\p{L}\p{N}_-]+)/+(.+)$~usD',$decoded,$m)
+            && (preg_match('~(?:'.$broken.'|\([a-z0-9.-]+\.[a-z]{2,}/|[\p{Z}\x00-\x20«»“”"<>])~iu',$m[2])
+                && !preg_match('~^(?:/articles|/rubrics|/archive|/wp-[^/]+)$~iD',$m[1]))) {
+            return array_replace($description,array('pattern'=>'Некоректні й технічні URL','kind'=>'repair','candidate'=>$m[1]));
+        }
+        if ($row['key']==='' || preg_match('~(?:'.$broken.'|[\x00-\x1f<>*])~i',$decoded)
+            || preg_match('~^/(?:wp-(?:content|includes|admin)(?:/|$)|wp-[^/]*\.php$|xmlrpc\.php$)~i',$path)) {
+            return array_replace($description,array('pattern'=>'Некоректні й технічні URL','kind'=>'technical'));
+        }
+        if (preg_match('~^((?:/[a-z0-9-]+)?/articles(?:/(?:view|toprint))?)/(?:([0-9]{4}-[0-9-]+)/)?[1-9][0-9]*(\.html?|html)?/?$~iD',$path,$m)) {
+            $suffix=($m[2]??'')!==''?'/РРРР-ММ-ДД':'';
+            return array_replace($description,array('pattern'=>$m[1].$suffix.'/ID'.($m[3]??''),'kind'=>'legacy'));
+        }
+        if (preg_match('~^((?:/[a-z0-9-]+)?/articles(?:/(?:view|toprint))?)(?:/|$)~i',$path,$m)) {
+            return array_replace($description,array('pattern'=>$m[1].'/…','kind'=>'legacy'));
+        }
+        if (preg_match('~^/(woman|nashregion)/\d{4}-\d{2}-\d{2}/[1-9][0-9]*\.html/?$~iD',$path,$m)) {
+            return array_replace($description,array('pattern'=>'/'.$m[1].'/РРРР-ММ-ДД/ID.html','kind'=>'legacy'));
+        }
+        if (preg_match('~^/grip/novunu/[0-9]+/?$~D',$path)) {
+            return array_replace($description,array('pattern'=>'/grip/novunu/номер','kind'=>'archive'));
+        }
+        if (preg_match('~^/archive/\d{4}-\d{2}-\d{2}/[^/]+/[0-9]+/?$~D',$path)) {
+            return array_replace($description,array('pattern'=>'/archive/РРРР-ММ-ДД/розділ/ID','kind'=>'archive'));
+        }
+        if (preg_match('~^/rubrics/[^/]+/\d{4}-\d{2}-\d{2}/[0-9]+/?$~D',$path)) {
+            return array_replace($description,array('pattern'=>'/rubrics/рубрика/РРРР-ММ-ДД/ID','kind'=>'archive'));
+        }
+        if (preg_match('~^((?:/[a-z0-9-]+)?/rubrics/view/[a-z0-9_-]+)(?:/page[:/][0-9]+)?/?$~D',$path,$m)) {
+            $description['pattern']=$m[1].' · сторінки рубрики';
+            if (!array_key_exists('query',$parts) && !array_key_exists('fragment',$parts)
+            ) {
+                if ($m[1]==='/rubrics/view/ogoloshennya') $description['destination']='https://ogo.ua/rubrics/view/consumer/';
+                else {
+                    require_once __DIR__.'/editorial.php';
+                    $description['destination']=OGO_MC_Editorial::destination_for_path($m[1])??'';
+                }
+            }
+        } elseif (preg_match('~^(/[^/]+)/[^/]~',$path,$m)) {
+            $description['pattern']=$m[1].'/…';
+        }
+        return $description;
+    }
+
+    public static function redirect_rule($rows) {
+        $target=$rows[0]['destination']??'';
+        if ($target==='') return null;
+        $paths=array();
+        foreach ($rows as $row) {
+            if ($row['destination']!==$target) return null;
+            $parts=parse_url($row['url']);
+            $path=$parts['path']??'';
+            if ($path==='' || strncmp($path,'//',2)===0 || $path===parse_url($target,PHP_URL_PATH)
+                || array_key_exists('query',$parts) || array_key_exists('fragment',$parts)) return null;
+            $paths[$path]=true;
+        }
+        $patterns=array_map(function($path){return preg_quote($path,'@');},array_keys($paths));
+        $source=count($patterns)===1?'^'.$patterns[0].'$':'^(?:'.implode('|',$patterns).')$';
+        if (strlen($source)>4000) return null;
+        return array('source'=>$source,'target'=>$target,'paths'=>array_keys($paths));
+    }
+
     public static function extract($content,$base,$keys) {
         // On a local copy, resolve relative links against the original site path.
         $base_parts=parse_url($base);

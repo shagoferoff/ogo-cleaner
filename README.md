@@ -2,6 +2,9 @@
 
 WordPress-плагін OGO Cleaner. Код у `ogo-media-cleaner/`, готові ZIP у `dist/`.
 
+[ZIP 1.46.0](dist/ogo-cleaner-1.46.0.zip) групує URL з Search Console,
+показує некоректні адреси та готує попередній перегляд правила 301.
+
 [ZIP 1.45.0](dist/ogo-cleaner-1.45.0.zip) додає п’яту партію зовнішніх
 посилань на 60 доменів і ручну перевірку вставок.
 

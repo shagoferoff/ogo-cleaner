@@ -2,7 +2,7 @@
 /**
  * Plugin Name: OGO Cleaner
  * Description: Пакетне очищення й оновлення посилань у матеріалах ОГО з попереднім переглядом, журналом і відкатом.
- * Version: 1.45.0
+ * Version: 1.46.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: ОГО
@@ -16,7 +16,7 @@ require_once __DIR__ . '/includes/coverage.php';
 require_once __DIR__ . '/includes/site-links.php';
 require_once __DIR__ . '/includes/paid-posts.php';
 final class OGO_Media_Cleaner {
-    public const VERSION = '1.45.0';
+    public const VERSION = '1.46.0';
     private const DEFAULT_PROJECT = 'legacy_missing';
     private static function table() { global $wpdb; return $wpdb->prefix . 'ogo_media_cleanup'; }
     private static function post_types($project='') {

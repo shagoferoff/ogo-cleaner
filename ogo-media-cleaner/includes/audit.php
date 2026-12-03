@@ -183,6 +183,15 @@ final class OGO_MC_Audit {
         if ($wpdb->last_error) throw new RuntimeException('Не вдалося прочитати матеріали звіту.');
         return $rows;
     }
+    public static function coverage_materials($run,$keys) {
+        global $wpdb;
+        if (!$keys) return 0;
+        $where=self::where($run,'coverage_404');
+        $slots=implode(',',array_fill(0,count($keys),'%s'));
+        $count=$wpdb->get_var($wpdb->prepare('SELECT COUNT(DISTINCT post_id) FROM '.self::table()." WHERE $where AND group_key IN ($slots)",$keys));
+        if ($wpdb->last_error) throw new RuntimeException('Не вдалося порахувати джерела групи.');
+        return (int)$count;
+    }
     private static function url($args = array()) {
         return add_query_arg(array_merge(array('page'=>'ogo-media-cleaner','project'=>'audit'),$args), admin_url('tools.php'));
     }
