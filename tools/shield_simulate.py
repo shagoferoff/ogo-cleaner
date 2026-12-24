@@ -46,7 +46,7 @@ def match_rules(openings, calendar_day, catalog, networks, companions):
     """Return retrospective opening indices. These are cohort rules, not live actions."""
     strict = defaultdict(list)
     synchronized = defaultdict(list)
-    pvc_clients = defaultdict(list)
+    pvc_windows = defaultdict(list)
     matches = {name: set() for name in BASELINE}
     for index, row in enumerate(openings):
         direct = row.referrer in UNATTRIBUTED
@@ -64,7 +64,7 @@ def match_rules(openings, calendar_day, catalog, networks, companions):
         version = CHROME.search(agent)
         if (version and version[1] == "152" and networks.resolve(row.ip)[1] == "14061"
                 and is_old(row, calendar_day, catalog) and has_pvc(row, companions)):
-            pvc_clients[row.ip, agent].append(index)
+            pvc_windows[agent, row.second // 1800].append(index)
 
     for group in strict.values():
         if len(group) < 16:
@@ -79,20 +79,26 @@ def match_rules(openings, calendar_day, catalog, networks, companions):
                     and sum(b.second - a.second <= 3 for a, b in zip(rows, rows[1:])) >= 13):
                 matches["strict_sweep"].update(subset)
 
-    active_minutes = Counter()
-    for (agent, minute), group in synchronized.items():
-        if (len(group) >= 8
-                and len({openings[index].ip for index in group}) >= 6
-                and len({openings[index].path for index in group}) >= 7):
-            active_minutes[agent] += 1
-    for (agent, minute), group in synchronized.items():
-        if (active_minutes[agent] >= 8 and len(group) >= 8
-                and len({openings[index].ip for index in group}) >= 6
-                and len({openings[index].path for index in group}) >= 7):
+    qualifying_minutes = {
+        key: group for key, group in synchronized.items()
+        if len(group) >= 8
+        and len({openings[index].ip for index in group}) >= 6
+        and len({openings[index].path for index in group}) >= 7
+    }
+    active_minutes = Counter(agent for agent, _ in qualifying_minutes)
+    for (agent, _), group in qualifying_minutes.items():
+        if active_minutes[agent] >= 8:
             matches["synchronized_direct"].update(group)
 
-    for group in pvc_clients.values():
-        if len({openings[index].path for index in group}) >= 8:
+    qualifying_windows = {
+        key: group for key, group in pvc_windows.items()
+        if len(group) >= 12
+        and len({openings[index].ip for index in group}) >= 6
+        and len({openings[index].path for index in group}) >= 10
+    }
+    active_windows = Counter(agent for agent, _ in qualifying_windows)
+    for (agent, _), group in qualifying_windows.items():
+        if active_windows[agent] >= 2:
             matches["repeat_pvc"].update(group)
     return matches
 
